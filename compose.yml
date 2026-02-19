@@ -1,0 +1,34 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - ./:/app
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: "pgsql://sulu:sulu@db:5432/sulu?serverVersion=16"
+    depends_on:
+      - db
+
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/app
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sulu
+      POSTGRES_USER: sulu
+      POSTGRES_PASSWORD: sulu
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
